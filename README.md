@@ -1,5 +1,7 @@
 # DeepSeek-V4.1-Flash DGX Spark / GB10 and x86 RTX 3090 offload: measured findings
 
+> **Retired.** This is a part of a build that is no longer run, kept as a record of the method; for two DGX Sparks use [DGX 2X AmPLIfy](https://github.com/ProprietaryLegal/DGX-2X-AmPLIfy-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2).
+
 These findings explain the costs, failures and limits of moving Engram lookups and speculative drafting off two DGX Spark nodes. The tables distinguish direct measurements, offline analysis, and engineering estimates. The [DGX sPLIce full-stack overview](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload) supplies architecture and the baseline comparison.
 
 **Hugging Face:** [Card and files](https://huggingface.co/ProprietaryLegal/dsv41-spark-offload-findings) · **DGX sPLIce:** [GitHub](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload) · **Collection:** [All entries](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-2x-dgx-spark-x86-offload-6adab604a517b426ded3916e)
