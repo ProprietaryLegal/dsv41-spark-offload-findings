@@ -183,7 +183,7 @@ Exact probabilities do not eliminate finite-sample uncertainty. The captured dra
 ### 9. Which experiments reached production
 
 - **KV packing.** The 327,680-token configuration entered service on October 23. The team dropped the 1M test that day and closed the 524,288 experiment on October 26 after intermittent slow cold prefills. The cause remained unknown.
-- **Prefix storage.** The first prototype passed CPU tests only. A later cache for selected prefixes entered service on October 30 with tagging off by default.
+- **Prefix storage.** The first prototype passed CPU tests only. What followed is described in [DGX sPLIce](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload/blob/main/docs/publication.md#prefix-tier-code).
 - **Prefill ordering.** Excluding requests could stall work indefinitely. Reordering alone lost the simulated benefit, so the team dropped it.
 - **Drafting.** The corrected native worker failed the strict first-stage attention check. Later engine trials did not justify replacing the EXL3 worker. Both adaptation pilots failed. Sampled drafting entered service on October 29.
 - **Upstream changes.** The team installed the upstream patch set on October 28 and kept it after testing individual changes.
