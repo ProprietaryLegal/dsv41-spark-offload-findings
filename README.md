@@ -12,18 +12,12 @@ These findings explain the costs, failures and limits of moving Engram lookups a
 
 <!-- pli:blurb:end -->
 
-<!-- pli:update:2026-10-27:start -->
-
-**Update 2026-10-27:** the full DSV41 source is now public — [dsv41-offload](https://github.com/ProprietaryLegal/dsv41-offload) (every component; `production`, `main` and per-experiment `lane/*` branches), with focused repos for the [measurement harness](https://github.com/ProprietaryLegal/dsv41-window-harness) and [sampled drafting](https://github.com/ProprietaryLegal/dsv41-sampled-drafting). Status and lessons: [2026-10-27 post](https://github.com/ProprietaryLegal/pli-labs/blob/main/research/dgx-spark-offload/2026-10-27-status-and-code.md).
-
-<!-- pli:update:2026-10-27:end -->
-
+The [October 27 source archive](https://github.com/ProprietaryLegal/dsv41-offload) includes the production snapshot and experiment branches.
+See the [measurement harness](https://github.com/ProprietaryLegal/dsv41-window-harness), [sampled drafting](https://github.com/ProprietaryLegal/dsv41-sampled-drafting) and [October 27 project report](https://github.com/ProprietaryLegal/pli-labs/blob/main/research/dgx-spark-offload/2026-10-27-status-and-code.md).
 
 ## Status
 
-2026-10-23 — research-only findings, backed by deployed Engram and one-card async drafting; the two-card runtime is opt-in with promotion pending, while native fidelity and the additional cache/scheduler features remain unqualified.
-
-Later reviews clear the two-card ownership fixes for integration and prefix-storage code for gated testing. The prefill-ordering liveness fix is implemented and CPU-tested; fresh independent review and GB10 validation are pending.
+Remote Engram entered service on October 22, 2026. The next day the team put the async proxy, the two-card drafter and packed KV into service. Section 9 records what happened to the remaining experiments before the deployment ended on November 5.
 
 ## What it is
 
@@ -35,7 +29,7 @@ Later reviews clear the two-card ownership fixes for integration and prefix-stor
 6. **Negative results:** link speed, CPU pinning, module-loading policy and a shorter interpreter interval did not solve the synchronous round cost or thread-proxy prefill penalty on their own.
 7. **NVLink memory safety:** peer buffers must sit outside Torch expandable segments, and every graph capture must own a stream on its intended device.
 8. **Acceptance headroom:** exact target-logprob replay gives a substantially higher target-greedy ceiling than the early logit lens. The [standalone method](https://github.com/ProprietaryLegal/dsv41-exact-acceptance-ceiling) contains the detailed estimator, capture format and aggregates.
-9. **Open work:** packed KV, larger context, prefix storage, prefill ordering, native fidelity, self-distillation and further upstream adoption have separate qualification gates.
+9. **Deployment decisions:** the team kept the 327,680-token limit and the EXL3 drafter.
 
 ## Why
 
@@ -59,11 +53,11 @@ Use these findings to plan controlled offload comparisons, choose where to instr
 
 ## When not to use it
 
-Do not treat this page as an automatic installer, an assurance of deterministic output, or a qualified result for native drafting or unfinished cache/scheduler changes. CPU loopback does not traverse a physical Spark cable. Binned histogram percentiles from separate scopes cannot be subtracted to measure a missing phase.
+Do not treat this page as an automatic installer, an assurance of deterministic output, or a qualified result for native drafting or experimental cache or scheduler changes. CPU loopback does not traverse a physical Spark cable. Binned histogram percentiles from separate scopes cannot be subtracted to measure a missing phase.
 
 ## Requirements
 
-The measured system uses two DGX Spark / GB10 nodes plus an x86 RAM offload host with RTX 3090 drafting, RDMA links, and the same [public EXL3 target](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-LegalWeighted-DGX-Spark). Consult the [overview](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-2xDGX-Spark-x86-offload) for the hardware/software pins.
+The measured system used two DGX Spark / GB10 nodes plus an x86 RAM offload host with RTX 3090 drafting, RDMA links, and the same [public EXL3 target](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-LegalWeighted-DGX-Spark). Consult the [overview](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-2xDGX-Spark-x86-offload) for the hardware/software pins.
 
 The loopback source needs a C++ compiler and separately installed ofl header/library. The acceptance scorer needs CPU Python, PyTorch, safetensors, private captures and reference data. This findings copy does not include all scorer dependencies; use the complete method repository for reproduction.
 
@@ -112,7 +106,7 @@ Late proxy writes previously touched staging already reused by a later round. Th
 
 ### 3. Interference with the TP fabric
 
-Conditions: 2026-10-22, synchronous expanded-KV offload on two GB10 nodes plus one-card x86 drafter, one request, same target/settings; paced bulk RDMA on both host links. Each loaded row is one probe; the unloaded row summarizes repeat observations, count not specified here.
+Conditions: 2026-10-23 UTC, synchronous expanded-KV offload on two GB10 nodes plus one-card x86 drafter, one request, same target/settings; paced bulk RDMA on both host links. Each loaded row is one probe; the unloaded row summarizes repeat observations, count not specified here.
 
 | load per link, achieved | context | TTFT | decode step p50 |
 |---|---|---|---|
@@ -127,7 +121,7 @@ Near-saturation costs about 2% of prefill through the shared Spark PCIe uplink. 
 
 | experiment and date | result | hardware / workload / repetitions |
 |---|---|---|
-| worker stopped at 25 s, restarted 31 s later; 2026-10-22 | completed 4,758 tokens from a 6,000-token budget, finish `stop`, no error; drafted step 39.6 ms → target-only 27.7 ms → drafted again | two GB10 nodes, one-card x86 drafter; one live request; target-only emits one token/step |
+| worker stopped at 25 s, restarted 31 s later; 2026-10-23 UTC | completed 4,758 tokens from a 6,000-token budget, finish `stop`, no error; drafted step 39.6 ms → target-only 27.7 ms → drafted again | two GB10 nodes, one-card x86 drafter; one live request; target-only emits one token/step |
 | same outage counters | 2,101 not-ready rounds, one timeout, five connect failures; breaker did not trip | same request; drafting resumed about 30 s after the worker restart began; reconnect backoff doubled up to 30 s |
 | production recovery setting | reconnect backoff capped at 5 s | configuration change following the outage; not a new latency trial |
 | proxy SIGKILL; 2026-10-23 | detected about 1 s after signal; replacement started about 1 s after detection; 3/3 requests completed | two GB10 nodes, two-card worker; three concurrent 8K generations |
@@ -135,7 +129,7 @@ Near-saturation costs about 2% of prefill through the shared Spark PCIe uplink. 
 | idle/resume; 2026-10-23 | ten idle minutes, no false loss, next request completed | same test serve; one idle interval |
 | worker rollback rehearsal; 2026-10-23 | two-card to one-card switch 12.2 s | one host-side rehearsal; target service retained |
 
-The worker kept its process across proxy losses and accepted a new session. Fallback means target-only generation; it is not automatic restoration of a local drafter in capacity mode. GPU window ownership fixes subsequently passed independent review, but must be included in any promotion package.
+The worker kept its process across proxy losses and accepted a new session. Fallback means target-only generation; it is not automatic restoration of a local drafter in capacity mode. The GPU ownership fixes passed independent review before the two-card switch.
 
 ### 5. Exactness and nondeterminism
 
@@ -146,7 +140,7 @@ The worker kept its process across proxy losses and accepted a new session. Fall
 | drafter parity in live shadow mode | per-position 0.9905 / 0.973 / 0.9554 / 0.952 / 0.9338; full-block 0.9088 | 2026-10-22; 1,480 request comparisons across the shadow run; context/concurrency not stratified in this summary |
 | direct timing | per-step p50 from SSE gaps | interleaved same-server worker A/Bs; context and concurrency separated |
 
-Use lookup-boundary bytes, in-module identity, matched-prefix drafter replay, cached-token behavior and acceptance checks together. Compare generated text against the stock-versus-stock floor. Teacher-forced native reference and target-logprob replay now exist for the drafter; full target-distribution fixed-prefix comparisons remain separate work.
+Use lookup-boundary bytes, in-module identity, matched-prefix drafter replay, cached-token behavior and acceptance checks together. Compare generated text against the stock-versus-stock floor. The drafter tests used a teacher-forced native reference and target-logprob replay. They did not compare the full target distributions at fixed prefixes.
 
 The diagnostic `1000 × (1 + accepted/round) / tok/s` assumes compatible counters and one bonus token per round. EOS, adaptive depth and mixed scheduling can invalidate that interpretation. It does not replace the direct timer. Matched serving tests use the same prompts, `T = 1`, `top_p = 1`, high thinking effort, priority 10, per-request salts and 1,500-token budgets, with 256K/300K finalists and four concurrent 300K requests. Prompt material and raw rows are not distributed.
 
@@ -186,13 +180,13 @@ Conditions: replay reported 2026-10-23; 529 rounds, four requests, five drafts, 
 
 Exact probabilities do not eliminate finite-sample uncertainty. The captured drafter score is a lower bound, so the reported gap is not a promise of recoverable acceptance. Later positions are the main adaptation target, but future target states remain unavailable to a real drafter. Full per-request results, residual mass, logit-lens bounds and bootstrap limitations are in the [method entry](https://huggingface.co/ProprietaryLegal/dsv41-exact-acceptance-ceiling).
 
-### 9. Open qualification
+### 9. Which experiments reached production
 
-KV page packing validated on GB10 at 327,680 (production promotion pending); 524,288 serves correctly but is held for a prefill regression under investigation. 1M was not tested on GB10 in this window. Prefix storage has CPU/network prototype evidence, with real restore/rank synchronization and engine integration still open.
-
-Independent review found that a waiting request unable to obtain KV could prevent useful admitted work indefinitely. The prefill-ordering fix is implemented and CPU-tested; fresh independent review and GB10 validation are pending. Earlier favorable simulation does not establish a serving improvement.
-
-The native worker is merged opt-in only and is not serving. Its corrected attention/head candidate still fails the strict stage-zero attention gate. Earlier native timings predate that correction and cannot certify the corrected arm. Self-distillation tooling and further upstream adoption also remain in progress without a qualified serving gain.
+- **KV packing.** The 327,680-token configuration entered service on October 23. The team dropped the 1M test that day and closed the 524,288 experiment on October 26 after intermittent slow cold prefills. The cause remained unknown.
+- **Prefix storage.** The first prototype passed CPU tests only. A later cache for selected prefixes entered service on October 30 with tagging off by default.
+- **Prefill ordering.** Excluding requests could stall work indefinitely. Reordering alone lost the simulated benefit, so the team dropped it.
+- **Drafting.** The corrected native worker failed the strict first-stage attention check. Later engine trials did not justify replacing the EXL3 worker. Both adaptation pilots failed. Sampled drafting entered service on October 29.
+- **Upstream changes.** The team installed the upstream patch set on October 28 and kept it after testing individual changes.
 
 ## Upstream claims
 
@@ -216,7 +210,7 @@ Offline analysis and isolated tools do not change the engine. Stop only your own
 
 This is a bounded hardware/workload study. Sample sizes and measurement scopes vary. No prompts, captures, tokens, calibration data, weights or raw benchmark rows are included. Aggregate analysis cannot reproduce private trajectories. Histogram upper edges, direct SSE timings, normalized diagnostics, CPU models and physical-link tests have different meanings.
 
-The included round-trip README and helper scripts contain stale standalone path/discovery assumptions; use this page's scope and the complete component procedures. The exact scorer's capture reader and native data are intentionally external to this findings copy. Larger context, prefix restore, native fidelity and scheduler changes remain gated. No adapted drafter improvement is claimed.
+The included round-trip README and helper scripts contain stale standalone path/discovery assumptions; use this page's scope and the complete component procedures. The exact scorer's capture reader and native data are intentionally external to this findings copy. The measurements above apply only to the configurations tested.
 
 ## Repository layout
 
