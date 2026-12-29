@@ -1,5 +1,7 @@
 # R1 round-trip experiments
 
+> This is the original deployment procedure. Start with the [standalone instructions](../../README.md). Obtain the header and library from [ofl](https://github.com/ProprietaryLegal/ofl-rdma-transport). The original `../transport` directory is outside this package.
+
 These tools observe x86host or run isolated CPU-only RDMA loopback on x86host. They do not open a CUDA context,
 contact the live worker, change services, or send traffic to a Spark. Results belong outside the repository.
 

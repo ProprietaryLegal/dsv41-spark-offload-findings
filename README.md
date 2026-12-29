@@ -1,10 +1,12 @@
 # DeepSeek-V4.1-Flash DGX Spark / GB10 and x86 RTX 3090 offload: measured findings
 
-> **Retired.** This is a part of a build that is no longer run, kept as a record of the method; for two DGX Sparks use [DGX 2X AmPLIfy](https://github.com/ProprietaryLegal/DGX-2X-AmPLIfy-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2).
+> **Retired.** PLI Labs retired DGX sPLIce for DeepSeek-V4.1-Flash-1017 on November 5, 2026. For DeepSeek-V4.1-Flash-1214 on two DGX Sparks, see [DGX Megaspeed Honeypot](https://github.com/ProprietaryLegal/DGX-MegaSpeed-Honeypot-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2) ([weights](https://huggingface.co/ProprietaryLegal/DGX-MegaSpeed-Honeypot-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2)).
 
 These findings explain the costs, failures and limits of moving Engram lookups and speculative drafting off two DGX Spark nodes. The tables distinguish direct measurements, offline analysis, and engineering estimates. The [DGX sPLIce full-stack overview](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload) supplies architecture and the baseline comparison.
 
-**Hugging Face:** [Card and files](https://huggingface.co/ProprietaryLegal/dsv41-spark-offload-findings) · **DGX sPLIce:** [GitHub](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload) · **Collection:** [All entries](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-2x-dgx-spark-x86-offload-6adab604a517b426ded3916e)
+**Hugging Face:** [Card and files](https://huggingface.co/ProprietaryLegal/dsv41-spark-offload-findings) · **DGX sPLIce:** [GitHub](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload) · **Collection:** [All entries](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-two-dgx-sparks)
+
+This is a findings report. The loopback tool needs [ofl](https://github.com/ProprietaryLegal/ofl-rdma-transport) and the scorer needs the [full replay package](https://github.com/ProprietaryLegal/dsv41-exact-acceptance-ceiling).
 
 <!-- pli:blurb:start -->
 
@@ -190,7 +192,7 @@ Exact probabilities do not eliminate finite-sample uncertainty. The captured dra
 
 ## Upstream claims
 
-HeNryous reports a 75K prefix restored after restart in 1.3–2.1 s versus 33.8 s. That is upstream's result, not our prefix-storage measurement. Its patch set also supplies KV packing and target-side optimization candidates; their upstream speed claims are not mixed into our tables. See the [image fork](https://github.com/ProprietaryLegal/deepseek-v41-1017-dgx-spark).
+HeNryous reports a 75K prefix restored after restart in 1.3–2.1 s versus 33.8 s. That is upstream's result, not our prefix-storage measurement. Its patch set also supplies KV packing and target-side optimization candidates; their upstream speed claims are not mixed into our tables. See the [image fork](https://github.com/ProprietaryLegal/deepseek-v41-1017-dgx-spark/tree/pli/dgx-spark-offload).
 
 DeepSeek describes model support for the larger context window; worker support and CPU allocator arithmetic do not establish end-to-end target correctness at that limit. [DeepSeek model](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017).
 
@@ -248,7 +250,7 @@ PLI Labs integration and analysis code is Apache-2.0. Credits: DeepSeek for the 
 - DGX sPLIce: [GitHub](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload) · [Hugging Face](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-2xDGX-Spark-x86-offload).
 - `dsv41-spark-offload-findings`: [GitHub](https://github.com/ProprietaryLegal/dsv41-spark-offload-findings) · [Hugging Face](https://huggingface.co/ProprietaryLegal/dsv41-spark-offload-findings).
 
-Upstream forks: [Spark image and offload integration](https://github.com/ProprietaryLegal/deepseek-v41-1017-dgx-spark) · [two-node launcher](https://github.com/ProprietaryLegal/dgx-spark-deepseek-v41). [HF collection](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-2x-dgx-spark-x86-offload-6adab604a517b426ded3916e) · [hub snapshot](https://github.com/ProprietaryLegal/pli-labs/tree/main/research/dgx-spark-offload).
+Upstream forks: [Spark image and offload integration](https://github.com/ProprietaryLegal/deepseek-v41-1017-dgx-spark/tree/pli/dgx-spark-offload) · [two-node launcher](https://github.com/ProprietaryLegal/dgx-spark-deepseek-v41). [HF collection](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-two-dgx-sparks) · [hub snapshot](https://github.com/ProprietaryLegal/pli-labs/tree/main/research/dgx-spark-offload).
 
 <!-- pli:footer:start -->
 
